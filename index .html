@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4b2fc9">
+<meta name="description" content="Cerveau Fort : calcul mental, énigmes, logique et observation.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Cerveau Fort">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Cerveau Fort</title>
+<style>
+:root{--bg:#f3f0ff;--card:#fff;--txt:#2a1f55;--mut:#7a6fa8;--p:#6c3cf0;--ok:#22b35e;--ko:#ef4444;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16112e;--card:#251d4a;--txt:#f1edff;--mut:#a99fd6}}
+:root[data-theme="dark"]{--bg:#16112e;--card:#251d4a;--txt:#f1edff;--mut:#a99fd6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--txt);font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px}
+.app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:12px 16px 24px}
+.scr{display:none;flex:1;flex-direction:column}.scr.on{display:flex}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+#top{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+#top[hidden]{display:none}
+.chip{background:var(--card);border-radius:20px;padding:8px 14px;font-weight:800;box-shadow:0 2px 0 rgba(108,60,240,.15)}
+#back{background:var(--card);width:44px;height:44px;border-radius:50%;font-size:22px;font-weight:900}
+.sp{flex:1}
+/* Accueil */
+#home{align-items:center;justify-content:center;text-align:center;gap:14px}
+.brain{font-size:84px;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-4deg)}}
+.title{display:flex;flex-direction:column;gap:6px;align-items:center}
+.title div{display:flex;gap:5px}
+.title b{width:38px;height:46px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:26px;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.tag{color:var(--mut);margin:4px 0 14px;max-width:300px}
+.big{width:100%;max-width:320px;padding:18px;border-radius:22px;background:linear-gradient(135deg,#7c4dff,#5a2fe0);color:#fff;font-size:21px;font-weight:900;box-shadow:0 5px 0 #3b1fa8}
+.big.alt{background:linear-gradient(135deg,#ffb02e,#ff8a1f);box-shadow:0 5px 0 #c4640a}
+.plink{color:var(--mut);font-size:13px;font-weight:600;text-decoration:underline;padding:6px 10px;opacity:.85}
+.plink-home{position:absolute;left:0;right:0;bottom:6px;text-align:center;display:block}
+.big:active,.c:active,.cat button:active{transform:translateY(3px)}
+/* Menu */
+h2{margin:0 0 12px;font-size:24px}
+.cat{background:var(--card);border-radius:22px;padding:14px;margin-bottom:12px;border-left:10px solid var(--c)}
+.ct{display:flex;align-items:center;gap:10px;font-size:19px;margin-bottom:10px}.ct span{font-size:30px}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lv button{background:var(--c);color:#fff;border-radius:14px;padding:10px 4px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:2px}
+.lv button.lk{background:var(--mut);opacity:.5}
+.big:disabled{opacity:.4;box-shadow:none}
+.note{color:var(--mut);font-size:15px;margin:0}
+#home{position:relative}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));max-width:420px;margin:0 auto;background:#2a1f55;color:#fff;border-radius:16px;padding:14px 16px;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+#toast.on{opacity:1}
+.lv small{font-size:15px;letter-spacing:1px}
+/* Jeu */
+.pb{height:12px;background:var(--card);border-radius:8px;overflow:hidden;margin-bottom:6px}
+#bar{height:100%;width:0;background:var(--g);transition:width .3s;border-radius:8px}
+#qn{color:var(--mut);font-weight:700;margin-bottom:10px}
+#qt{font-size:23px;font-weight:800;text-align:center;margin:6px 0 12px}
+#vis{background:var(--card);border-radius:22px;padding:14px;text-align:center;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:14px}
+#vis:empty{display:none}
+.seq{font-size:32px;font-weight:900;letter-spacing:1px}
+.em{font-size:34px;line-height:1.35;word-break:break-word}
+#ch{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.c{background:var(--card);border-radius:18px;padding:18px 8px;font-weight:800;font-size:20px;box-shadow:0 4px 0 rgba(108,60,240,.2);min-height:62px}
+.c.ok{background:var(--ok);color:#fff}.c.ko{background:var(--ko);color:#fff}.c.off{opacity:.25;pointer-events:none}
+#ch.grid{grid-template-columns:repeat(var(--n),1fr);gap:6px}
+#ch.grid .c{padding:0;aspect-ratio:1;font-size:clamp(22px,8vw,34px);min-height:0}
+.c.hint{animation:pl .7s ease-in-out infinite}
+@keyframes pl{50%{box-shadow:0 0 0 6px #ffb02e;transform:scale(1.06)}}
+#fb{min-height:30px;text-align:center;font-weight:800;margin:14px 0 6px}
+#hint{background:#ffb02e;color:#3a2600;border-radius:16px;padding:12px 18px;font-weight:800;align-self:center}
+#hint:disabled{opacity:.4}
+#next{margin-top:12px;align-self:center}
+#next[hidden]{display:none}
+/* Résultat & récompenses */
+.res{align-items:center;text-align:center;justify-content:center;gap:12px}
+.stars{font-size:54px;letter-spacing:6px}
+.rows{display:flex;flex-direction:column;gap:10px;align-items:center;width:100%}
+.bg{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:12px 14px;margin-bottom:10px}
+.bg .i{font-size:36px}.bg.lk{opacity:.4;filter:grayscale(1)}.bg small{color:var(--mut);display:block}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="top" hidden>
+    <button id="back" onclick="back()" aria-label="Retour">‹</button>
+    <div class="sp"></div>
+    <div class="chip">⭐ <span id="tp">0</span></div>
+    <div class="chip">💡 <span id="th">0</span></div>
+  </div>
+
+  <section id="home" class="scr on">
+    <div class="brain">🧠</div>
+    <div class="title" id="logo"></div>
+    <p class="tag">Calcul, énigmes, logique et observation : muscle ton cerveau en t’amusant !</p>
+    <button class="big" onclick="show('menu')">▶ Jouer</button>
+    <button class="big alt" onclick="show('rew')">🏆 Récompenses</button>
+    <a class="plink plink-home" href="https://cedrickgbato-star.github.io/Cerveau-fort-/confidentialite.html">Politique de confidentialité</a>
+  </section>
+
+  <section id="menu" class="scr"><h2>Choisis un défi</h2><div id="cats"></div></section>
+
+  <section id="game" class="scr">
+    <div class="pb"><div id="bar"></div></div>
+    <div id="qn"></div>
+    <div id="qt"></div>
+    <div id="vis"></div>
+    <div id="ch"></div>
+    <div id="fb"></div>
+    <button id="hint" onclick="hint()">💡 Indice</button>
+    <button id="next" class="big" hidden onclick="nextQ()">Suivant</button>
+  </section>
+
+  <section id="res" class="scr res">
+    <div id="rs" class="stars"></div>
+    <h2 id="rt"></h2>
+    <div class="rows" id="rr"></div>
+  </section>
+
+  <section id="rew" class="scr"><h2>Mes récompenses</h2><div id="bl"></div><div id="gm"></div><p style="text-align:center"><a class="plink" href="https://cedrickgbato-star.github.io/Cerveau-fort-/confidentialite.html">Politique de confidentialité</a></p></section>
+</div>
+
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),r=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),
+sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]),pick=a=>a[r(0,a.length-1)];
+let S={pts:0,hints:5,stars:{},badges:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem("cf")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("cf",JSON.stringify(S))}catch(e){}};
+const C=[{id:"calc",n:"Calcul mental",e:"🧮",c:"#ef5350"},{id:"enig",n:"Énigmes",e:"🧩",c:"#f08a00"},{id:"logi",n:"Logique",e:"🔢",c:"#1ea870"},{id:"obs",n:"Observation",e:"👀",c:"#2b8cf0"}];
+const B=[
+{e:"🥉",n:"Apprenti",t:"Gagne 50 points",f:()=>S.pts>=50},
+{e:"🥈",n:"Malin",t:"Gagne 150 points",f:()=>S.pts>=150},
+{e:"🥇",n:"Champion",t:"Gagne 400 points",f:()=>S.pts>=400},
+{e:"💎",n:"Génie",t:"Gagne 800 points",f:()=>S.pts>=800},
+{e:"🌟",n:"Sans faute",t:"Obtiens 3 étoiles à un niveau",f:()=>Object.values(S.stars).some(v=>v>=3)},
+{e:"🎒",n:"Touche-à-tout",t:"Réussis le niveau 1 de chaque défi",f:()=>C.every(c=>S.stars[c.id+1]>0)},
+{e:"🏆",n:"Maître du cerveau",t:"Réussis les 12 niveaux",f:()=>C.every(c=>[1,2,3].every(l=>S.stars[c.id+l]>0))}];
+const R=[[
+["Je brille le jour et je me couche le soir. Qui suis-je ?","Le soleil","La lune","Une étoile","Un nuage"],
+["J’ai quatre pattes, je miaule et j’aime le lait. Qui suis-je ?","Un chat","Un chien","Un lapin","Un cheval"],
+["Quel animal fait « meuh » ?","La vache","Le mouton","Le cochon","La poule"],
+["Bleu + jaune = quelle couleur ?","Vert","Orange","Violet","Rose"],
+["Combien y a-t-il de jours dans une semaine ?","7","5","6","8"]],[
+["Plus je sèche, plus je suis mouillée. Que suis-je ?","Une serviette","Une éponge","Une plante","La pluie"],
+["Qu’est-ce qui monte et descend sans bouger ?","Un escalier","Un ascenseur","Un oiseau","Un ballon"],
+["Je n’ai pas de voix et pourtant je réponds toujours. Qui suis-je ?","Un écho","Un perroquet","Un téléphone","Une radio"],
+["Qu’est-ce qui a des dents mais ne mord jamais ?","Un peigne","Un chien","Un requin","Un cheval"],
+["Combien de mois de l’année ont 28 jours ?","Tous","Un seul","Aucun","Deux"]],[
+["Je t’appartiens, mais les autres s’en servent plus que toi. Qu’est-ce que c’est ?","Ton prénom","Ton lit","Ton sac","Ton stylo"],
+["Plus on m’enlève, plus je deviens grand. Que suis-je ?","Un trou","Un gâteau","Un arbre","Une dette"],
+["Je vole sans ailes et je pleure sans yeux. Qui suis-je ?","Un nuage","Le vent","Un avion","Une feuille"],
+["Un fermier a 17 moutons. Tous sauf 9 meurent. Combien en reste-t-il ?","9","8","17","0"],
+["Qu’est-ce qui remplit une pièce sans prendre de place ?","La lumière","Un meuble","Un tapis","Une table"]]];
+const POOL=["🍎","🚗","🐶","⚽","🌸","🎈","🍕","🚀","🎸","🐟","🍌","⭐"];
+const PAIRS=[["🐶","🐱"],["🍎","🍅"],["😀","😃"],["🌞","🌝"],["🚗","🚕"],["⭐","🌟"]];
+function opts(a,d){const s=new Set([a]);for(const x of sh(d)){if(s.size>3)break;if(a+x>0)s.add(a+x)}return sh([...s]).map(String)}
+const G_={
+calc(l){let a,b,q,ans;
+ if(l==1){a=r(2,12);b=r(2,9);if(Math.random()<.5){q=`${a} + ${b}`;ans=a+b}else{[a,b]=[Math.max(a,b),Math.min(a,b)];q=`${a} − ${b}`;ans=a-b}}
+ else if(l==2){a=r(20,80);b=r(10,40);if(Math.random()<.5){q=`${a} + ${b}`;ans=a+b}else{q=`${a+b} − ${b}`;ans=a}}
+ else{a=r(3,9);b=r(3,12);if(Math.random()<.65){q=`${a} × ${b}`;ans=a*b}else{q=`${a*b} ÷ ${a}`;ans=b}}
+ return{q:"Calcule de tête !",vis:`<div class="seq">${q} = ?</div>`,choices:opts(ans,[-10,-2,-1,1,2,3,10]),ans:String(ans)}},
+enig(l,i,qs){const x=qs[i];return{q:x[0],choices:sh(x.slice(1)),ans:x[1]}},
+logi(l){let s,a;
+ if(l==1){const st=r(2,5),x=r(1,10);s=[0,1,2,3].map(k=>x+k*st);a=x+4*st}
+ else if(l==2){if(Math.random()<.5){const m=r(2,3),x=r(1,3);s=[0,1,2,3].map(k=>x*m**k);a=x*m**4}
+  else{const p=r(1,3),q=r(4,6),x=r(1,5);s=[x,x+p,x+p+q,x+2*p+q,x+2*p+2*q];a=x+3*p+2*q}}
+ else{const t=r(0,2);
+  if(t==0){const x=r(1,6);s=[0,1,2,3,4].map(k=>(x+k)**2);a=(x+5)**2}
+  else if(t==1){s=[r(1,3),r(1,4)];while(s.length<5)s.push(s[s.length-1]+s[s.length-2]);a=s[4]+s[3]}
+  else{const x=r(1,5);s=[x,x+1,x+3,x+6,x+10];a=x+15}}
+ return{q:"Quel nombre complète la suite ?",vis:`<div class="seq">${s.join(" • ")} • ?</div>`,choices:opts(a,[-3,-2,-1,1,2,3,5]),ans:String(a)}},
+obs(l,i){
+ if(l==1){const p=sh(pick(PAIRS)),n=i<3?3:4;return{type:"odd",q:"Touche l’intrus !",base:p[0],odd:p[1],n,idx:r(0,n*n-1)}}
+ if(l==2){const e=sh(POOL).slice(0,3),c=r(3,8),arr=sh([...Array(c).fill(e[0]),...Array(r(5,9)+i).fill(0).map(()=>pick([e[1],e[2]]))]);
+  return{q:`Combien de ${e[0]} vois-tu ?`,vis:`<div class="em">${arr.join(" ")}</div>`,choices:opts(c,[-2,-1,1,2,3]),ans:String(c)}}
+ const n=i<2?4:5,sel=sh(POOL),mem=sel.slice(0,n),good=pick(mem),bad=sel.slice(n,n+3);
+ return{q:"Quel emoji faisait partie de la liste ?",mem:mem.join(" "),choices:sh([good,...bad]),ans:good}}};
+function optsT(a,t,d){const x=new Set([a]);if(t!=null)x.add(t);for(const k of sh(d)){if(x.size>3)break;if(a+k>=0)x.add(a+k)}return sh([...x]).map(String)}
+const BK={
+calc:{2:[["17 + 28",45],["63 − 29",34],["48 ÷ 6 + 7",15],["9 × 7",63],["120 − 45",75],["36 + 47",83],["8 × 6 + 5",53],["72 ÷ 8 + 14",23],["25 × 4",100],["15 × 3 − 8",37]],
+3:[["3 + 4 × 5",23,35],["100 − 37 − 18",45,81],["(12 + 8) × 3",60,36],["7 × 8 − 6 × 3",38],["2 + 2 × 2",6,8],["96 ÷ 8 ÷ 2",6,24],["15 % de 200",30],["0,5 × 48",24],["1 000 − 999 + 1",2,0],["9 × 9 − 9 ÷ 3",78,72]]},
+enig:{2:[
+["Qu’est-ce qui a un cou mais pas de tête ?","Une bouteille","Un pull","Une girafe","Un cygne"],
+["Qu’est-ce qui a des clés mais n’ouvre aucune porte ?","Un piano","Un trousseau","Un cadenas","Une serrure"],
+["Plus on en prend, plus on en laisse derrière soi. Que sont-ils ?","Des pas","Des photos","Des sous","Des bonbons"],
+["Qu’est-ce qui court sans avoir de jambes ?","Un fleuve","Un lapin","Un cheval","Un coureur"],
+["Qu’est-ce qui se brise dès qu’on prononce son nom ?","Le silence","Un verre","Un œuf","Une promesse"],
+["Je suis grand quand je suis jeune et petit quand je suis vieux. Qui suis-je ?","Une bougie","Un arbre","Un enfant","Un chat"],
+["Combien de fois peut-on soustraire 5 de 25 ?","Une seule fois","Cinq fois","Vingt fois","Zéro fois"],
+["Qu’est-ce qui mouille en séchant ?","Une serviette","Une éponge","Un parapluie","Un maillot"],
+["Quel animal marche à quatre pattes le matin, deux à midi et trois le soir ?","L’être humain","Le chat","Le chien","L’éléphant"],
+["Qu’est-ce qui voyage autour du monde en restant dans son coin ?","Un timbre","Un avion","Un bateau","Un nuage"]],
+3:[
+["Combien y a-t-il de lettres dans le mot « alphabet » ?","8","26","7","9"],
+["Un avion s’écrase à la frontière entre la France et l’Espagne. Où enterre-t-on les survivants ?","On n’enterre pas les survivants","En France","En Espagne","Des deux côtés"],
+["Papa a 3 fils. Chaque fils a une sœur. Combien d’enfants y a-t-il ?","4","6","7","3"],
+["Un médecin te donne 3 pilules, à prendre toutes les 30 minutes. Combien de temps dure le traitement ?","1 heure","1 heure 30","30 minutes","3 heures"],
+["Dans une course, tu dépasses le deuxième. Tu es maintenant…","Deuxième","Premier","Troisième","Dernier"],
+["Qu’est-ce qui est le plus lourd : 1 kg de plumes ou 1 kg de plomb ?","Ils pèsent pareil","Le plomb","Les plumes","On ne sait pas"],
+["Combien de mois de l’année ont au moins 30 jours ?","11","6","7","12"],
+["Il y a 12 pommes. Tu en prends 3. Combien en as-tu ?","3","9","12","0"],
+["Quelle est la moitié de 2 + 2 ?","3","2","1","4"],
+["Une brique pèse 1 kg plus une demi-brique. Combien pèse une brique ?","2 kg","1,5 kg","1 kg","3 kg"]]},
+logi:{2:[["2 • 4 • 6 • 8",10],["5 • 10 • 20 • 40",80],["1 • 4 • 9 • 16",25],["3 • 6 • 9 • 12",15],["100 • 90 • 80 • 70",60],["1 • 2 • 4 • 7 • 11",16],["2 • 3 • 5 • 8 • 12",17],["81 • 27 • 9 • 3",1],["1 • 3 • 6 • 10",15],["7 • 14 • 21 • 28",35]],
+3:[["1 • 1 • 2 • 3 • 5 • 8",13],["2 • 6 • 12 • 20 • 30",42],["1 • 2 • 6 • 24",120],["2 • 5 • 4 • 7 • 6 • 9",8],["1 • 10 • 2 • 20 • 3",30],["64 • 32 • 16 • 8",4],["1 • 8 • 27 • 64",125],["3 • 5 • 9 • 17",33],["10 • 9 • 7 • 4",0],["2 • 4 • 3 • 6 • 5 • 10",9]]},
+obs:{2:[["🍎",6,"🍅","🍒"],["🐶",5,"🐱","🐭"],["⭐",7,"🌙","☁️"],["🚗",4,"🚕","🚌"],["🌸",8,"🌼","🍀"],["🎈",6,"🎁","🎉"],["🐟",5,"🐙","🐚"],["⚽",7,"🏀","🎾"],["🍌",4,"🍋","🍍"],["🦋",6,"🐝","🐞"]],
+3:[["c","🍎",9,["🍅","🍓","🍒"]],["o","🐶","🐕",5],["m",4,3],["c","🌞",8,["🌝","⭐","🌟"]],["o","😀","😃",5],["m",5,2],["c","🚗",7,["🚕","🚙","🚓"]],["o","🔵","🟣",5],["m",5,4],["c","🍋",10,["🍌","🌽","🧀"]]]}};
+const cnt=(t,n,ds,lo,hi)=>{const a=sh([...Array(n).fill(t),...Array(r(lo,hi)).fill(0).map(()=>pick(ds))]);return{q:`Combien de ${t} vois-tu ?`,vis:`<div class="em">${a.join(" ")}</div>`,choices:optsT(n,null,[-2,-1,1,2,3]),ans:String(n)}};
+const MK={
+calc:x=>({q:"Calcule de tête !",vis:`<div class="seq">${x[0]} = ?</div>`,choices:optsT(x[1],x[2],[-10,-2,-1,1,2,10]),ans:String(x[1])}),
+enig:x=>({q:x[0],choices:sh(x.slice(1)),ans:x[1]}),
+logi:x=>({q:"Quel nombre complète la suite ?",vis:`<div class="seq">${x[0]} • ?</div>`,choices:optsT(x[1],null,[-3,-2,-1,1,2,3,5]),ans:String(x[1])}),
+obs:(x,l)=>{if(l==2)return cnt(x[0],x[1],[x[2],x[3]],5,9);
+ if(x[0]=="c")return cnt(x[1],x[2],x[3],7,11);
+ if(x[0]=="o")return{type:"odd",q:"Touche l’intrus !",base:x[1],odd:x[2],n:x[3],idx:r(0,x[3]*x[3]-1)};
+ const sel=sh(POOL).slice(0,x[1]),k=x[2],a=sel[k-1];
+ return{q:`Quel était le ${k}${k==1?"er":"e"} emoji de la liste ?`,mem:sel.join(" "),choices:sh([a,...sh(sel.filter(e=>e!==a)).slice(0,3)]),ans:a}}};
+let tt;function lockMsg(){const t=$("#toast");t.textContent="Termine le niveau précédent pour débloquer celui-ci";t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2500)}
+/* ===== GOOGLE ANALYTICS 4 : DÉSACTIVÉ PAR DÉFAUT =====
+   Tant que enabled vaut false : aucun script Google n’est chargé, aucun cookie, aucun envoi.
+   À activer SEULEMENT après avoir validé la liste de précautions (enfants, RGPD, réglages GA4).
+   Quand il est activé : rien n’est chargé avant que le joueur (ou son parent) accepte.
+   Aucun nom, e-mail, téléphone ni identifiant utilisateur n’est envoyé : uniquement des compteurs de jeu. */
+const GA={
+ enabled:false,                    // true seulement après validation des précautions
+ measurementId:"G-3GZ0HTVW69",     // ID de mesure GA4
+ consentKey:"cf-ga"                // mémorise le choix du joueur sur cet appareil
+};
+let gaOn=false,gaLoaded=false;
+const gaValid=()=>GA.enabled&&/^G-[A-Z0-9]{6,12}$/.test(GA.measurementId);
+function loadGA(){
+ window["ga-disable-"+GA.measurementId]=false;gaOn=true;
+ if(gaLoaded)return;gaLoaded=true;
+ window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+ gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:"granted"});
+ gtag("js",new Date());
+ gtag("config",GA.measurementId,{allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+location.pathname,page_referrer:""});
+ const s=document.createElement("script");s.async=true;
+ s.src="https://www.googletagmanager.com/gtag/js?id="+GA.measurementId;
+ document.head.appendChild(s)}
+function track(name,params){if(!gaValid()||!gaOn||!window.gtag)return;try{gtag("event",name,params||{})}catch(e){}}
+function gaChoice(v){try{localStorage.setItem(GA.consentKey,v?"1":"0")}catch(e){}
+ const b=document.getElementById("gacm");if(b)b.remove();
+ if(v)loadGA();else{gaOn=false;window["ga-disable-"+GA.measurementId]=true}}
+function askConsent(){if(!gaValid()||document.getElementById("gacm"))return;
+ const d=document.createElement("div");d.id="gacm";
+ d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:456px;margin:0 auto;background:var(--card);color:var(--txt);border-radius:20px;padding:16px;box-shadow:0 6px 24px rgba(0,0,0,.3);z-index:50;font-size:15px;line-height:1.35";
+ d.innerHTML='<b>Mesure d’audience anonyme</b><p style="margin:6px 0 12px">Nous comptons les parties jouées pour améliorer le jeu. Aucun nom, aucune donnée personnelle, aucune publicité. Si tu es mineur, demande l’accord d’un parent.</p><div style="display:flex;gap:8px"><button class="c" style="flex:1;min-height:0;padding:12px" onclick="gaChoice(true)">J’accepte</button><button class="c" style="flex:1;min-height:0;padding:12px" onclick="gaChoice(false)">Je refuse</button></div>';
+ document.body.appendChild(d)}
+function initGA(){if(!gaValid())return;let c=null;try{c=localStorage.getItem(GA.consentKey)}catch(e){}
+ if(c==="1")loadGA();else if(c===null)askConsent()}
+/* ===== PUBLICITÉS GOOGLE (H5 Games Ads) : DÉSACTIVÉES PAR DÉFAUT =====
+   Tant que enabled vaut false, rien n’est chargé ni affiché : le jeu fonctionne comme avant.
+   N’active qu’après l’approbation de Google, avec ton vrai identifiant éditeur. */
+const ADS={
+ enabled:false,                         // true seulement après approbation de Google
+ publisherId:"ca-pub-XXXXXXXXXXXXXXXX", // ton identifiant éditeur AdSense (ca-pub- + 16 chiffres)
+ test:true,                             // true = pubs de test ; false en production
+ childDirected:false,                   // true = traitement « destiné aux enfants » (à décider, voir l’aide AdSense)
+ minLevelsBeforeAd:2                    // aucune pub avant le 2e passage entre deux niveaux
+};
+let adReady=false,adCount=0;
+function initAds(){
+ if(!ADS.enabled||!/^ca-pub-\d{16}$/.test(ADS.publisherId))return;
+ window.adsbygoogle=window.adsbygoogle||[];
+ window.adBreak=window.adConfig=function(o){window.adsbygoogle.push(o)};
+ const s=document.createElement("script");
+ s.async=true;s.crossOrigin="anonymous";
+ s.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+ADS.publisherId;
+ s.setAttribute("data-ad-client",ADS.publisherId);
+ if(ADS.test)s.setAttribute("data-adbreak-test","on");
+ if(ADS.childDirected)s.setAttribute("data-tag-for-child-directed-treatment","1");
+ document.head.appendChild(s);adReady=true;
+ try{adConfig({preloadAdBreaks:"on",sound:"off"})}catch(e){}
+}
+/* Emplacement publicitaire entre les niveaux : lance la suite (go) après la pub éventuelle.
+   Sans pub (désactivé, hors connexion, bloquée ou refusée), go est exécuté tout de suite. */
+function adThen(go){
+ adCount++;let fired=false,started=false;
+ const once=()=>{if(fired)return;fired=true;go()};
+ if(!adReady||adCount<ADS.minLevelsBeforeAd||!navigator.onLine){once();return}
+ const w=setTimeout(()=>{if(!started)once()},2500);
+ try{adBreak({type:"next",name:"niveau_suivant",
+  beforeAd(){started=true;clearTimeout(w)},
+  afterAd(){},
+  adBreakDone(){clearTimeout(w);once()}})}catch(e){clearTimeout(w);once()}
+}
+let G,cur="home";
+function upd(){$("#tp").textContent=S.pts;$("#th").textContent=S.hints}
+function show(id){document.querySelectorAll(".scr").forEach(e=>e.classList.remove("on"));$("#"+id).classList.add("on");cur=id;$("#top").hidden=id=="home";
+ clearTimeout(G&&G.t);upd();if(id=="menu")menu();if(id=="rew")rew();scrollTo(0,0)}
+function back(){show(cur=="game"||cur=="res"?"menu":cur=="menu"||cur=="rew"?"home":"home")}
+function menu(){$("#cats").innerHTML=C.map(c=>`<div class="cat" style="--c:${c.c}"><div class="ct"><span>${c.e}</span><b>${c.n}</b></div><div class="lv">${[1,2,3].map(l=>{const o=l==1||S.stars[c.id+(l-1)]>0,s=S.stars[c.id+l]||0;return`<button${o?"":' class="lk"'} onclick="${o?`play('${c.id}',${l})`:"lockMsg()"}">${o?"Niveau "+l:"🔒"}<small>${"★".repeat(s)+"☆".repeat(3-s)}</small></button>`}).join("")}</div></div>`).join("")}
+function rew(){$("#gm").innerHTML=gaValid()?'<button class="chip" onclick="askConsent()">Mesure d’audience : modifier mon choix</button>':"";$("#bl").innerHTML=B.map(b=>{const u=S.badges.includes(b.n);return`<div class="bg ${u?"":"lk"}"><span class="i">${b.e}</span><div><b>${b.n}</b><small>${b.t}</small></div></div>`}).join("")}
+function play(cat,lv){const c=C.find(x=>x.id==cat),src=cat=="enig"?sh(R[lv-1]):null;
+ G={cat,lv,i:0,ok:0,pts:0,qs:lv>1?sh(BK[cat][lv]).slice(0,5).map(x=>MK[cat](x,lv)):[0,1,2,3,4].map(i=>G_[cat](lv,i,src)),c};
+ $("#game").style.setProperty("--g",c.c);show("game");render();track("level_start",{level_name:cat+"-"+lv,category:cat,level_number:lv})}
+function render(){const q=G.qs[G.i];G.done=false;G.used=false;clearTimeout(G.t);
+ $("#qn").textContent=`${G.c.n} · niveau ${G.lv} · question ${G.i+1}/5`;$("#bar").style.width=G.i*20+"%";
+ $("#fb").textContent="";$("#next").hidden=true;$("#qt").textContent=q.q;
+ const vis=$("#vis"),ch=$("#ch");ch.innerHTML="";ch.className="";vis.innerHTML=q.vis||"";
+ $("#hint").disabled=false;
+ if(q.type=="odd"){ch.className="grid";ch.style.setProperty("--n",q.n);
+  for(let k=0;k<q.n*q.n;k++){const b=document.createElement("button");b.className="c";b.textContent=k==q.idx?q.odd:q.base;b.onclick=()=>ans(b,k==q.idx);ch.append(b)}}
+ else if(q.mem){vis.innerHTML=`<div class="em">${q.mem}</div><p>Mémorise bien… (4 secondes)</p>`;
+  G.t=setTimeout(()=>{vis.innerHTML=`<div class="em">🤔</div>`;choices(q)},4000)}
+ else choices(q)}
+function choices(q){const ch=$("#ch");ch.className="";ch.innerHTML="";q.choices.forEach(t=>{const b=document.createElement("button");b.className="c";b.textContent=t;b.onclick=()=>ans(b,t===q.ans);ch.append(b)})}
+function ans(b,ok){if(G.done)return;G.done=true;const q=G.qs[G.i],all=[...$("#ch").children];
+ if(ok){b.classList.add("ok");G.ok++;const g=G.used?10:20;G.pts+=g;S.pts+=g;$("#fb").textContent=`Bravo ! +${g} ⭐`}
+ else{b.classList.add("ko");all.forEach(x=>{if(q.type=="odd"?x.textContent==q.odd:x.textContent===q.ans)x.classList.add("ok")});$("#fb").textContent="Pas tout à fait… la bonne réponse est en vert."}
+ save();upd();$("#hint").disabled=true;G.t=setTimeout(nextQ,1000)}
+function hint(){const q=G.qs[G.i];if(G.done||G.used||S.hints<1)return;const all=[...$("#ch").children];if(!all.length)return;
+ G.used=true;S.hints--;save();upd();
+ if(q.type=="odd")all.find(x=>x.textContent==q.odd).classList.add("hint");
+ else sh(all.filter(x=>x.textContent!==q.ans)).slice(0,2).forEach(x=>x.classList.add("off"));
+ $("#fb").textContent="Deux mauvaises réponses ont été retirées."}
+function nextQ(){G.i++;G.i<5?render():end()}
+function end(){const k=G.ok,st=k>=5?3:k>=4?2:k>=3?1:0,key=G.cat+G.lv;
+ if(st>(S.stars[key]||0))S.stars[key]=st;if(st>0)S.hints++;
+ const nb=[];B.forEach(b=>{if(!S.badges.includes(b.n)&&b.f()){S.badges.push(b.n);S.hints++;nb.push(b)}});save();
+ $("#rs").textContent="★".repeat(st)+"☆".repeat(3-st);
+ $("#rt").textContent=`${k>=3?"Bravo":"Courage"} ! Tu as eu ${k}/5 ! +${G.pts} ⭐`;
+ const next=G.lv<3&&st>0;
+ $("#rr").innerHTML=`${st>0?'<div class="chip">💡 +1 indice gagné</div>':""}${nb.map(b=>`<div class="chip">${b.e} Nouvelle récompense : ${b.n}</div>`).join("")}
+ <button class="big" ${next?"":"disabled"} onclick="adThen(()=>play('${G.cat}',${G.lv+1}))">Niveau Suivant</button>
+ ${next?"":`<p class="note">${G.lv>=3?"Tu as terminé le dernier niveau !":"Réussis au moins 3 questions pour débloquer le niveau suivant."}</p>`}
+ <button class="big alt" onclick="adThen(()=>play('${G.cat}',${G.lv}))">Rejouer</button>
+ <button class="big alt" onclick="show('menu')">Retour au menu</button>`;
+ track("level_end",{level_name:G.cat+"-"+G.lv,category:G.cat,level_number:G.lv,success:st>0,correct_answers:k,stars:st,points_gained:G.pts});
+ track("post_score",{score:S.pts,level_name:G.cat+"-"+G.lv});
+ show("res")}
+(function(){const cols=["#ef5350","#f08a00","#1ea870","#2b8cf0","#8e5cf6","#e0489a","#f0b400"];
+ $("#logo").innerHTML=["CERVEAU","FORT"].map((w,j)=>`<div>${[...w].map((c,i)=>`<b style="background:${cols[(i+j*3)%7]}">${c}</b>`).join("")}</div>`).join("")})();
+upd();
+initAds();
+initGA();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{try{navigator.serviceWorker.register("service-worker.js").catch(()=>{})}catch(e){}})}
+</script>
+</body>
+</html>
